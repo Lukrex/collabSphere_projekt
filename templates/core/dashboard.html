@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Prehlad{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Prehlad projektov, timov a uloh</h1>
+        <p>Jedno miesto pre riadenie projektov, pridelovanie uloh a kontrolu terminov.</p>
+    </div>
+    {% if is_manager %}
+        <div class="hero-actions">
+            <a class="button" href="{% url 'project-create' %}">Novy projekt</a>
+            <a class="button button-secondary" href="{% url 'task-create' %}">Nova uloha</a>
+        </div>
+    {% endif %}
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <span>Projekty</span>
+        <strong>{{ project_count }}</strong>
+    </article>
+    <article class="stat-card accent-coral">
+        <span>Ulohy</span>
+        <strong>{{ task_count }}</strong>
+    </article>
+    <article class="stat-card accent-amber">
+        <span>Po termine</span>
+        <strong>{{ overdue_tasks }}</strong>
+    </article>
+    <article class="stat-card accent-sea">
+        <span>Timy</span>
+        <strong>{{ team_count }}</strong>
+    </article>
+</section>
+
+<section class="grid-two">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Aktivne projekty</h2>
+            <a href="{% url 'project-list' %}">Zobrazit vsetky</a>
+        </div>
+        <div class="stack-gap">
+            {% for project in recent_projects %}
+                <a class="list-row" href="{% url 'project-detail' project.pk %}">
+                    <div>
+                        <strong>{{ project.name }}</strong>
+                        <small>{{ project.get_status_display }}</small>
+                    </div>
+                    <span>{{ project.due_date }}</span>
+                </a>
+            {% empty %}
+                <p>Zatial nie su evidovane ziadne projekty.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Najblizsie ulohy</h2>
+            <a href="{% url 'task-list' %}">Zobrazit vsetky</a>
+        </div>
+        <div class="stack-gap">
+            {% for task in upcoming_tasks %}
+                <a class="list-row" href="{% url 'task-detail' task.pk %}">
+                    <div>
+                        <strong>{{ task.name }}</strong>
+                        <small>{{ task.project.name }}</small>
+                    </div>
+                    <span class="pill {{ task.status }}">{{ task.get_status_display }}</span>
+                </a>
+            {% empty %}
+                <p>Vsetky ulohy su hotove alebo este neboli vytvorene.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

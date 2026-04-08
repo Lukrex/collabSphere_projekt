@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Projekt</p>
+        <h1>{{ project.name }}</h1>
+        <p>{{ project.description|default:'Bez popisu.' }}</p>
+    </div>
+    <div class="button-row">
+        {% if can_manage %}
+            <a class="button" href="{% url 'membership-create' project.pk %}">Pridat clena</a>
+            <a class="button button-secondary" href="{% url 'task-create' %}?project={{ project.pk }}">Nova uloha</a>
+            <a class="button button-secondary" href="{% url 'project-update' project.pk %}">Upravit</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="grid-two">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Info</h2>
+            <span class="pill {{ project.status }}">{{ project.get_status_display }}</span>
+        </div>
+        <dl class="meta-grid">
+            <div><dt>Tim</dt><dd>{{ project.team|default:'Nepriradeny' }}</dd></div>
+            <div><dt>Vytvorene</dt><dd>{{ project.created_at|date:'d.m.Y H:i' }}</dd></div>
+            <div><dt>Odovzdanie</dt><dd>{{ project.due_date }}</dd></div>
+        </dl>
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Clenovia projektu</h2>
+            <span>{{ project.memberships.count }}</span>
+        </div>
+        <div class="stack-gap">
+            {% for membership in project.memberships.all %}
+                <div class="list-row">
+                    <div>
+                        <strong>{{ membership.user.username }}</strong>
+                        <small>{{ membership.get_role_display }}</small>
+                    </div>
+                    {% if can_manage %}
+                        <a href="{% url 'membership-delete' membership.pk %}">Odobrat</a>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>Projekt este nema clenov.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Ulohy v projekte</h2>
+        <span>{{ project.tasks.count }}</span>
+    </div>
+    <div class="stack-gap">
+        {% for task in project.tasks.all %}
+            <a class="list-row" href="{% url 'task-detail' task.pk %}">
+                <div>
+                    <strong>{{ task.name }}</strong>
+                    <small>{{ task.assigned_to|default:'Bez riesitela' }}</small>
+                </div>
+                <span class="pill {{ task.status }}">{{ task.get_status_display }}</span>
+            </a>
+        {% empty %}
+            <p>V projekte este nie su ulohy.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

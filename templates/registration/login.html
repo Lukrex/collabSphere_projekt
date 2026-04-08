@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Prihlasenie{% endblock %}
+
+{% block content %}
+<section class="hero-card auth-card">
+    <div>
+        <p class="eyebrow">Django aplikacia</p>
+        <h1>Prihlasenie do spravy projektov</h1>
+        <p>Manazeri spravuju projekty, clenovia timu sleduju vlastne ulohy a terminy.</p>
+    </div>
+
+    <form method="post" class="panel stack-gap">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="message error">Prihlasenie zlyhalo. Skontrolujte meno a heslo.</div>
+        {% endif %}
+        {% for field in form %}
+            <label class="field-group">
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% if field.errors %}<small class="error-text">{{ field.errors|join:', ' }}</small>{% endif %}
+            </label>
+        {% endfor %}
+        <button class="button" type="submit">Prihlasit sa</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Ulohy{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Filtre</p>
+        <h1>Ulohy</h1>
+    </div>
+    {% if user.is_superuser or perms.core.add_task %}
+        <a class="button" href="{% url 'task-create' %}">Vytvorit ulohu</a>
+    {% endif %}
+</section>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" placeholder="Hladat ulohu" value="{{ filters.q }}">
+    <select name="status">
+        <option value="">Vsetky stavy</option>
+        {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="priority">
+        <option value="">Vsetky priority</option>
+        {% for value, label in priority_choices %}
+            <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="project">
+        <option value="">Vsetky projekty</option>
+        {% for project in projects %}
+            <option value="{{ project.id }}" {% if filters.project == project.id|stringformat:'s' %}selected{% endif %}>{{ project.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="member">
+        <option value="">Vsetci clenovia timu</option>
+        {% for member in users %}
+            <option value="{{ member.id }}" {% if filters.member == member.id|stringformat:'s' %}selected{% endif %}>{{ member.username }}</option>
+        {% endfor %}
+    </select>
+    <button class="button button-secondary" type="submit">Filtrovat</button>
+</form>
+
+<section class="stack-gap">
+    {% for task in tasks %}
+        <article class="panel list-row task-row">
+            <div>
+                <strong><a href="{% url 'task-detail' task.pk %}">{{ task.name }}</a></strong>
+                <small>{{ task.project.name }} | {{ task.assigned_to|default:'Bez riesitela' }}</small>
+            </div>
+            <div class="task-meta">
+                <span class="pill {{ task.priority }}">{{ task.get_priority_display }}</span>
+                <span class="pill {{ task.status }}">{{ task.get_status_display }}</span>
+                <span>{{ task.due_date }}</span>
+            </div>
+        </article>
+    {% empty %}
+        <p class="panel">Ziadne ulohy pre vybrane filtre.</p>
+    {% endfor %}
+</section>
+{% endblock %}

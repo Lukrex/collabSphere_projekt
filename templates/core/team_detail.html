@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ team.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Tim</p>
+        <h1>{{ team.name }}</h1>
+        <p>{{ team.description|default:'Bez popisu.' }}</p>
+    </div>
+    <div class="button-row">
+        {% if user.is_superuser or perms.core.change_team %}
+            <a class="button button-secondary" href="{% url 'team-update' team.pk %}">Upravit</a>
+            <a class="button button-danger" href="{% url 'team-delete' team.pk %}">Zmazat</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="grid-two">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Clenovia timu</h2>
+            <span>{{ team.members.count }}</span>
+        </div>
+        <div class="stack-gap">
+            {% for member in team.members.all %}
+                <div class="list-row">
+                    <strong>{{ member.username }}</strong>
+                    <span>{{ member.email|default:'bez e-mailu' }}</span>
+                </div>
+            {% empty %}
+                <p>Tim zatial nema clenov.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Projekty timu</h2>
+            <span>{{ team.projects.count }}</span>
+        </div>
+        <div class="stack-gap">
+            {% for project in team.projects.all %}
+                <a class="list-row" href="{% url 'project-detail' project.pk %}">
+                    <strong>{{ project.name }}</strong>
+                    <span>{{ project.get_status_display }}</span>
+                </a>
+            {% empty %}
+                <p>K timu este nie je priradeny ziaden projekt.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

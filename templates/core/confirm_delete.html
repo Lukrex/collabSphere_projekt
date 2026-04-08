@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Potvrdenie mazania{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <h1>Potvrdit zmazanie</h1>
+    <p>Naozaj chcete odstranit objekt: <strong>{{ object }}</strong>?</p>
+    <form method="post" class="button-row">
+        {% csrf_token %}
+        <button class="button button-danger" type="submit">Ano, zmazat</button>
+        <a class="button button-secondary" href="javascript:history.back()">Zrusit</a>
+    </form>
+</section>
+{% endblock %}

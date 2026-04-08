@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Uloha</p>
+        <h1>{{ task.name }}</h1>
+        <p>{{ task.description|default:'Bez popisu.' }}</p>
+    </div>
+    <div class="button-row">
+        {% if can_update_status %}
+            <a class="button" href="{% url 'task-status-update' task.pk %}">Zmenit stav</a>
+        {% endif %}
+        {% if can_manage %}
+            <a class="button button-secondary" href="{% url 'task-update' task.pk %}">Upravit</a>
+            <a class="button button-danger" href="{% url 'task-delete' task.pk %}">Zmazat</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="grid-two">
+    <article class="panel">
+        <dl class="meta-grid">
+            <div><dt>Projekt</dt><dd><a href="{% url 'project-detail' task.project.pk %}">{{ task.project.name }}</a></dd></div>
+            <div><dt>Riesitel</dt><dd>{{ task.assigned_to|default:'Nepriradeny' }}</dd></div>
+            <div><dt>Priorita</dt><dd>{{ task.get_priority_display }}</dd></div>
+            <div><dt>Stav</dt><dd>{{ task.get_status_display }}</dd></div>
+            <div><dt>Termin</dt><dd>{{ task.due_date }}</dd></div>
+            <div><dt>Vytvoril</dt><dd>{{ task.created_by|default:'Nezname' }}</dd></div>
+        </dl>
+    </article>
+    <article class="panel">
+        <h2>Rychly pristup</h2>
+        <p>JSON API pre ulohy s filtrami najdete na adrese:</p>
+        <code>/api/tasks/?status=todo&priority=high</code>
+    </article>
+</section>
+{% endblock %}

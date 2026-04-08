@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Projekty{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">CRUD</p>
+        <h1>Projekty</h1>
+    </div>
+    {% if user.is_superuser or perms.core.add_project %}
+        <a class="button" href="{% url 'project-create' %}">Vytvorit projekt</a>
+    {% endif %}
+</section>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" placeholder="Hladat projekt" value="{{ filters.q }}">
+    <select name="status">
+        <option value="">Vsetky stavy</option>
+        {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="team">
+        <option value="">Vsetky timy</option>
+        {% for team in teams %}
+            <option value="{{ team.id }}" {% if filters.team == team.id|stringformat:'s' %}selected{% endif %}>{{ team.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="member">
+        <option value="">Vsetci clenovia</option>
+        {% for member in users %}
+            <option value="{{ member.id }}" {% if filters.member == member.id|stringformat:'s' %}selected{% endif %}>{{ member.username }}</option>
+        {% endfor %}
+    </select>
+    <button class="button button-secondary" type="submit">Filtrovat</button>
+</form>
+
+<section class="card-grid">
+    {% for project in projects %}
+        <article class="panel project-card">
+            <div class="panel-header">
+                <h2>{{ project.name }}</h2>
+                <span class="pill {{ project.status }}">{{ project.get_status_display }}</span>
+            </div>
+            <p>{{ project.description|default:'Bez popisu.' }}</p>
+            <dl class="meta-grid">
+                <div><dt>Tim</dt><dd>{{ project.team|default:'Nepriradeny' }}</dd></div>
+                <div><dt>Termin</dt><dd>{{ project.due_date }}</dd></div>
+                <div><dt>Ulohy</dt><dd>{{ project.task_total }}</dd></div>
+            </dl>
+            <div class="button-row">
+                <a class="button button-secondary" href="{% url 'project-detail' project.pk %}">Detail</a>
+                {% if user.is_superuser or perms.core.change_project %}
+                    <a class="button button-secondary" href="{% url 'project-update' project.pk %}">Upravit</a>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <p class="panel">Ziadne projekty nezodpovedaju filtru.</p>
+    {% endfor %}
+</section>
+{% endblock %}

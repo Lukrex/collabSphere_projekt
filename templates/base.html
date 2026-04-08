@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Sprava projektov a timov{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+    <div class="page-shell">
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'dashboard' %}">
+                <span class="brand-mark">PT</span>
+                <div>
+                    <strong>ProjectTrack</strong>
+                    <small>Sprava projektov a timov</small>
+                </div>
+            </a>
+
+            {% if user.is_authenticated %}
+                <nav class="nav-links">
+                    <a href="{% url 'dashboard' %}">Prehlad</a>
+                    <a href="{% url 'project-list' %}">Projekty</a>
+                    <a href="{% url 'task-list' %}">Ulohy</a>
+                    <a href="{% url 'team-list' %}">Timy</a>
+                    {% if user.is_superuser or user.groups.all|length %}
+                        <a href="{% url 'admin:index' %}">Admin</a>
+                    {% endif %}
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="user-chip">
+                        <strong>{{ user.get_full_name|default:user.username }}</strong>
+                        <small>
+                            {% if user.is_superuser %}
+                                admin
+                            {% elif user.groups.first %}
+                                {{ user.groups.first.name }}
+                            {% else %}
+                                pouzivatel
+                            {% endif %}
+                        </small>
+                    </div>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="button button-secondary" type="submit">Odhlasit sa</button>
+                    </form>
+                </div>
+            {% endif %}
+        </aside>
+
+        <main class="content-area">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

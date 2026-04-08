@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Timy{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Team management</p>
+        <h1>Timy</h1>
+    </div>
+    {% if user.is_superuser or perms.core.add_team %}
+        <a class="button" href="{% url 'team-create' %}">Vytvorit tim</a>
+    {% endif %}
+</section>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" placeholder="Hladat tim" value="{{ filters.q }}">
+    <select name="member">
+        <option value="">Vsetci clenovia</option>
+        {% for member in users %}
+            <option value="{{ member.id }}" {% if filters.member == member.id|stringformat:'s' %}selected{% endif %}>{{ member.username }}</option>
+        {% endfor %}
+    </select>
+    <button class="button button-secondary" type="submit">Filtrovat</button>
+</form>
+
+<section class="card-grid">
+    {% for team in teams %}
+        <article class="panel">
+            <div class="panel-header">
+                <h2>{{ team.name }}</h2>
+                <span>{{ team.project_total }} projektov</span>
+            </div>
+            <p>{{ team.description|default:'Bez popisu.' }}</p>
+            <div class="button-row">
+                <a class="button button-secondary" href="{% url 'team-detail' team.pk %}">Detail</a>
+                {% if user.is_superuser or perms.core.change_team %}
+                    <a class="button button-secondary" href="{% url 'team-update' team.pk %}">Upravit</a>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <p class="panel">Ziadne timy nezodpovedaju filtru.</p>
+    {% endfor %}
+</section>
+{% endblock %}
